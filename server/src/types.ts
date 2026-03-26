@@ -43,6 +43,21 @@ export interface WSMessage {
   id: number;
 }
 
+export type WSType =
+  | 'reg'
+  | 'create_game'
+  | 'game_created'
+  | 'join_game'
+  | 'game_joined'
+  | 'player_joined'
+  | 'update_players'
+  | 'start_game'
+  | 'question'
+  | 'answer'
+  | 'answer_accepted'
+  | 'question_result'
+  | 'game_finished';
+
 export interface RegData {
   name: string;
   password: string;
