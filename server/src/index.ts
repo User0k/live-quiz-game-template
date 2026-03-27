@@ -1,10 +1,15 @@
 import 'dotenv/config';
 import { WebSocketServer, WebSocket } from 'ws';
+import communicator from './handlers';
+import { userManager } from './services/UserManager';
 
 const PORT = Number(process.env.PORT || 3000);
-const wss = new WebSocketServer({ port: PORT });
 
-console.log(`WebSocket server running on ws://localhost:${PORT}`);
+const wss = new WebSocketServer({ port: PORT }, () => {
+  console.log(`WebSocket server running on ws://localhost:${PORT}`);
+});
+
+const { clients } = wss;
 
 wss.on('connection', (ws: WebSocket) => {
   console.log('New client connected');
@@ -12,14 +17,15 @@ wss.on('connection', (ws: WebSocket) => {
   ws.on('message', (message: Buffer) => {
     try {
       const msg = JSON.parse(message.toString());
-      handleMessage(ws, msg);
+      communicator(clients, ws, msg);
     } catch (error) {
       console.error('Failed to parse message:', error);
     }
   });
 
   ws.on('close', () => {
-    //to do
+    console.log('Client disconnected');
+    userManager.disconnectUser(ws);
   });
 
   ws.on('error', (error) => {
@@ -27,24 +33,13 @@ wss.on('connection', (ws: WebSocket) => {
   });
 });
 
-function handleMessage(ws: WebSocket, msg: any) {
-  switch (msg.type) {
-    case 'reg':
-      //to do
-      break;
-    case 'create_game':
-      //to do
-      break;
-    case 'join_game':
-      //to do
-      break;
-    case 'start_game':
-      //to do
-      break;
-    case 'answer':
-      //to do
-      break;
-    default:
-    //to do
-  }
-}
+wss.on('close', () => {
+  console.log('WebSocket server closed');
+});
+
+process.on('SIGINT', () => {
+  wss.close();
+  setTimeout(() => {
+    process.exit(0);
+  }, 100);
+});

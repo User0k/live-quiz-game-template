@@ -2,7 +2,7 @@ import { generateId } from '../utils';
 import { Game } from '../database/Game';
 import type { Player, Question } from '../types';
 
-export class GameManager {
+class GameManager {
   private games = new Map<string, Game>();
   private gameCodeMap = new Map<string, string>();
 
@@ -138,3 +138,5 @@ export class GameManager {
     return code;
   }
 }
+
+export const gameManager = new GameManager();

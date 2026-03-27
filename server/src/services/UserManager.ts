@@ -2,7 +2,7 @@ import type { WebSocket } from 'ws';
 import { generateId } from '../utils';
 import { User } from '../database/User';
 
-export class UserManager {
+class UserManager {
   private users = new Map<string, User>();
   private userConnections = new Map<string, WebSocket>();
 
@@ -17,16 +17,6 @@ export class UserManager {
 
     const user = new User(name, password, generateId());
     this.users.set(user.index, user);
-    return user;
-  }
-
-  authenticate(name: string, password: string) {
-    const user = Array.from(this.users.values()).find((u) => u.name === name);
-
-    if (!user || user.password !== password) {
-      return null;
-    }
-
     return user;
   }
 
@@ -66,4 +56,13 @@ export class UserManager {
   getUserConnections() {
     return this.userConnections;
   }
+
+  disconnectUser(ws: WebSocket) {
+    const user = this.getUserByWebSocket(ws);
+    if (user) {
+      this.removeWebSocket(ws);
+    }
+  }
 }
+
+export const userManager = new UserManager();
