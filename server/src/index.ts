@@ -1,7 +1,7 @@
 import 'dotenv/config';
 import { WebSocketServer, WebSocket } from 'ws';
-import communicator from './handlers';
 import { userManager } from './services/UserManager';
+import { communicator } from './handlers';
 
 const PORT = Number(process.env.PORT || 3000);
 

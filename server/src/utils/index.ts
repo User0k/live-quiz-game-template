@@ -9,7 +9,18 @@ export function uglify(message: { type: WSType; data: object | object[] }) {
   const { type, data } = message;
   return JSON.stringify({
     type,
-    data: JSON.stringify(data),
+    data,
     id: 0,
   });
 }
+
+export const broadcastClients = (
+  clients: Set<WebSocket>,
+  message: { type: WSType; data: object | object[] },
+) => {
+  clients.forEach((client) => {
+    if (client.readyState === WebSocket.OPEN) {
+      client.send(uglify(message));
+    }
+  });
+};
