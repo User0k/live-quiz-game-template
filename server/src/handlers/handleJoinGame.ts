@@ -1,46 +1,72 @@
 import type { WebSocket } from 'ws';
 import { userManager } from '../services/UserManager';
-import { Player } from '../types';
-import { uglify } from '../utils';
 import { gameManager } from '../services/GameManager';
+import { uglify } from '../utils';
 
-export function handleJoinGame(ws: WebSocket, msg: any) {
+export function handleJoinGame(ws: WebSocket, data: any) {
   const user = userManager.getUserByWebSocket(ws);
   if (!user) {
     console.log('User not authenticated');
+    const errorData = {
+      error: true,
+      errorText: 'User not authenticated',
+    };
+    ws.send(uglify({ data: errorData, type: 'game_joined' }));
     return;
   }
 
-  const { code } = msg;
-
-  if (!code || code.length !== 6) {
-    console.log(ws, 'Invalid game code');
+  const { code } = data;
+  if (!code) {
+    console.log('Game code is required');
+    const errorData = {
+      error: true,
+      errorText: 'Game code is required',
+    };
+    ws.send(uglify({ data: errorData, type: 'game_joined' }));
     return;
   }
 
   const game = gameManager.getGameByCode(code);
   if (!game) {
-    console.log(ws, 'Game not found');
+    console.log('Game not found with code:', code);
     return;
   }
 
-  if (game.isPlayerInGame(user.index)) {
-    console.log(ws, 'Player already in game');
-    return;
-  }
-
-  const player: Player = {
+  const player = {
     name: user.name,
     index: user.index,
     score: 0,
     ws: ws,
   };
 
-  game.addPlayer(player);
+  const updatedGame = gameManager.joinGame(code, player);
+  if (!updatedGame) {
+    console.log('Failed to join game');
+    return;
+  }
 
-  const data = {
+  const gameJoinedData = {
     gameId: game.id,
   };
+  ws.send(
+    uglify({
+      type: 'game_joined',
+      data: gameJoinedData,
+    }),
+  );
 
-  ws.send(uglify({ data, type: 'game_joined' }));
+  const playerJoinedData = {
+    playerName: player.name,
+    playerCount: game.players.length,
+  };
+
+  game.notifyHost({
+    type: 'player_joined',
+    data: playerJoinedData,
+  });
+
+  game.broadcastToPlayers({
+    type: 'player_joined',
+    data: playerJoinedData,
+  });
 }

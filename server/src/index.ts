@@ -9,15 +9,13 @@ const wss = new WebSocketServer({ port: PORT }, () => {
   console.log(`WebSocket server running on ws://localhost:${PORT}`);
 });
 
-const { clients } = wss;
-
 wss.on('connection', (ws: WebSocket) => {
   console.log('New client connected');
 
   ws.on('message', (message: Buffer) => {
     try {
       const msg = JSON.parse(message.toString());
-      communicator(clients, ws, msg);
+      communicator(ws, msg);
     } catch (error) {
       console.error('Failed to parse message:', error);
     }

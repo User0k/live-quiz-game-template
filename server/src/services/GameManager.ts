@@ -32,6 +32,38 @@ class GameManager {
     }
 
     game.addPlayer(player);
+
+    const playerJoinedData = {
+      playerName: player.name,
+      playerCount: game.players.length,
+    };
+
+    game.notifyHost({
+      type: 'player_joined',
+      data: playerJoinedData,
+    });
+
+    game.broadcastToPlayers({
+      type: 'player_joined',
+      data: playerJoinedData,
+    });
+
+    const playerListData = game.players.map((p) => ({
+      name: p.name,
+      index: p.index,
+      score: p.score,
+    }));
+
+    game.notifyHost({
+      type: 'update_players',
+      data: playerListData,
+    });
+
+    game.broadcastToPlayers({
+      type: 'update_players',
+      data: playerListData,
+    });
+
     return game;
   }
 

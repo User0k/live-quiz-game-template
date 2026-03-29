@@ -56,7 +56,8 @@ export type WSType =
   | 'answer'
   | 'answer_accepted'
   | 'question_result'
-  | 'game_finished';
+  | 'game_finished'
+  | 'error';
 
 export interface RegData {
   name: string;

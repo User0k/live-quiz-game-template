@@ -1,4 +1,5 @@
 import type { Game as GameType, Player, Question } from '../types';
+import { WebSocket } from 'ws';
 
 export class Game implements GameType {
   players: Player[] = [];
@@ -8,6 +9,7 @@ export class Game implements GameType {
     new Map();
   questionStartTime?: number;
   questionTimer?: NodeJS.Timeout;
+  hostWs?: WebSocket;
 
   constructor(
     public id: string,
@@ -18,6 +20,28 @@ export class Game implements GameType {
 
   addPlayer(player: Player) {
     this.players.push(player);
+  }
+
+  setHostWebSocket(ws: WebSocket) {
+    this.hostWs = ws;
+  }
+
+  getHostWebSocket(): WebSocket | undefined {
+    return this.hostWs;
+  }
+
+  notifyHost(message: any) {
+    if (this.hostWs && this.hostWs.readyState === WebSocket.OPEN) {
+      this.hostWs.send(JSON.stringify(message));
+    }
+  }
+
+  broadcastToPlayers(message: any) {
+    this.players.forEach((player) => {
+      if (player.ws && player.ws.readyState === WebSocket.OPEN) {
+        player.ws.send(JSON.stringify(message));
+      }
+    });
   }
 
   removePlayer(playerIndex: string) {
